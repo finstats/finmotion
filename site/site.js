@@ -35,6 +35,8 @@ const kept = (key) => { try { return localStorage.getItem(key); } catch { return
 const nameOf = (key) => key.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const GITHUB = 'https://github.com/finstats/finmotion';
+// FinMotion's mark without its tile, as the top bar wears it: one file per theme, site.css shows the one that fits.
+const logo = (theme) => h('img', { class: `site-logo site-logo--${theme}`, src: `site/mark-${theme}.svg`, width: 22, height: 22, alt: '' });
 
 const SNIPPET = `<link rel="stylesheet" href="finui.css">
 <link rel="stylesheet" href="finmotion/finmotion.css">
@@ -207,7 +209,7 @@ async function start() {
   wear(on);
 
   const slot = h('div');
-  const bar = topBar({ brand: { name: 'FinMotion', href: '#/' }, label: 'FinMotion',
+  const bar = topBar({ brand: { name: [logo('light'), logo('dark'), 'FinMotion'], href: '#/' }, label: 'FinMotion',
     links: [{ href: '#/parts', label: 'Parts', key: 'parts' }, { href: '#/springs', label: 'Springs', key: 'springs' }, { href: 'https://finui.finstats.no/', label: 'FinUI' }, { href: GITHUB, label: 'GitHub' }],
     actions: themeSwitch({ value: kept('finmotion.theme') || 'device', onChange: applyTheme }) });
   mount(root,

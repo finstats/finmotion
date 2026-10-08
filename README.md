@@ -1,3 +1,5 @@
+<p align="center"><img src="site/logo.svg" width="88" height="88" alt=""></p>
+
 # FinMotion
 
 How [FinUI](https://github.com/finstats/finui) moves. FinUI is the components: still, plain, complete on their own;
