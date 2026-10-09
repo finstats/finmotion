@@ -95,6 +95,12 @@ component in `registry.json` has its example in `site/examples.js`; a new part g
   own)**; **imports stay inside FinMotion**. `qa/check.mjs` holds all three.
 - No `innerHTML` with data, as in FinUI and FinStats.
 
+## Logos
+
+The logos' masters, their PNGs and the brand guidelines live in the branding repository (`../FinBranding`).
+This repository keeps byte-identical copies of the three SVGs it serves, `site/logo.svg`, `site/mark-light.svg` and `site/mark-dark.svg`: the rounded tile for the README and the favicon, the bare marks for the site's top bar. A logo changes
+there first and is copied here in the same sitting; no other logo file (a `logo/` folder of PNGs) belongs here.
+
 ## No em-dashes
 
 **No em-dash is used anywhere in the fin\* repositories on GitHub** (FinStats, FinUI, FinMotion): not in code, comments,
