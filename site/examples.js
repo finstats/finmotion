@@ -38,9 +38,11 @@ const marked = (el, cls) => { el.classList.add(cls); return el; };
 const wide = (el) => marked(el, 'site-wide');
 const narrow = (el) => marked(el, 'site-narrow');
 
-/** A picture for a poster to develop, painted from FinUI's own chart colours as the page has them, and handed over as a
- *  fresh address each time, since one the browser has seen arrives already developed. */
-function picture(done) {
+/** A picture for a poster to develop, painted from FinUI's own chart colours as the page has them, and handed over as an
+ *  address FinUI takes for a picture (data:), a fresh one each time, since one the browser has seen arrives already
+ *  developed. */
+let painted = 0;
+function picture() {
   const probe = h('span', { hidden: true });
   document.body.append(probe);
   const colour = (t) => { probe.style.color = `var(${t})`; return getComputedStyle(probe).color; };
@@ -53,7 +55,7 @@ function picture(done) {
   g.fillStyle = sky; g.fillRect(0, 0, 300, 450);
   g.fillStyle = c; g.beginPath(); g.arc(200, 150, 58, 0, Math.PI * 2); g.fill();
   g.globalAlpha = 0.5; g.fillStyle = a; g.fillRect(0, 330, 300, 120);
-  canvas.toBlob((blob) => done(URL.createObjectURL(blob)));
+  return canvas.toDataURL().replace(';base64', `;n=${++painted};base64`);
 }
 
 /** Each part, and FinMotion's own component, as the site shows it. `when`: 'hand' moves at once, for what a person did;
@@ -191,7 +193,7 @@ export const EXAMPLES = [
   },
   {
     key: 'drawer', group: 'Overlays', title: 'A sheet that gives', springs: ['glide', 'drift'], when: 'hand',
-    line: 'A drawer slides in on glide. A bottom sheet is held by its head: down it follows the finger and, let go a third of the way or flicked, it goes; up it gives like a band.',
+    line: 'A drawer slides in on glide. A bottom sheet is held by its head: down it follows the finger and, let go past half its height or flicked, it goes; up it gives like a band.',
     try: 'Open the sheet, then drag it by its head.',
     code: "openDrawer({ title: 'Big Buck Bunny', side: 'bottom', body })",
     render: () => {
@@ -229,9 +231,7 @@ export const EXAMPLES = [
     try: 'Point at the poster on the right; draw them again to see the left one develop.',
     code: "const art = poster(src, 'Sintel', { cls: 'fui-poster--lg' });\nart.classList.add('fm-develop');   // or fm-light",
     render: () => {
-      const slot = h('span');
-      picture((src) => slot.replaceWith(marked(poster(src, 'Big Buck Bunny', { cls: 'fui-poster--lg' }), 'fm-develop')));
-      return h('div', { class: 'site-row' }, slot, marked(poster(null, 'Sintel', { cls: 'fui-poster--lg' }), 'fm-light'));
+      return h('div', { class: 'site-row' }, marked(poster(picture(), 'Big Buck Bunny', { cls: 'fui-poster--lg' }), 'fm-develop'), marked(poster(null, 'Sintel', { cls: 'fui-poster--lg' }), 'fm-light'));
     },
   },
   {
