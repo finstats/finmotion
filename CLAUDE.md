@@ -14,9 +14,10 @@ Four repositories, side by side under `~/projects`:
 - `finui`: the components (`github.com/finstats/finui`). FinMotion never changes it and never imports from it.
 - `finmotion`: this one.
 - `docs`: the documentation of all three (`github.com/finstats/docs`); see below.
-- `finstats`: the app, which **always wears FinMotion** (the owner's decision): a copy of this repository under
-  `web/assets/finmotion/`, the same way it keeps FinUI under `web/assets/finui/`. A change is made here and copied there in
-  the same sitting; FinStats' local QA suite fails while the two differ.
+- `finstats`: the app, which **always wears FinMotion** (the owner's decision). It is built with this repository as a Rust
+  package (`Cargo.toml`, `rust/`), by commit, as it is with FinUI: a change is pushed here first, and then FinStats'
+  `Cargo.toml` names the new commit. `main` publishes the site, so work that waits for a FinStats release goes to the branch
+  `dev`.
 
 ## Documentation lives in the docs repository
 
@@ -46,7 +47,7 @@ pushed there.
 ```sh
 qa/run.sh                         # the rule checker (qa/check.mjs), then the tests in qa/test/ (qa/ is git-ignored here)
 qa/run.sh test                    # the tests only
-../finstats/qa/run.sh finmotion   # this QA, and that finstats' copy is this repository's files
+../finstats/qa/run.sh finmotion   # this QA, and that finstats is built with this commit
 node tools/build-site.mjs <dir>   # the site into <dir>, with FinUI from ../finui (or FINUI_DIR); serve <dir> to see it
 ```
 
