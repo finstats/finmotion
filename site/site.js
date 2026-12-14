@@ -145,7 +145,7 @@ function partIndex() {
 function landing(slot) {
   const top = hero({
     title: 'How FinUI moves.',
-    lede: 'FinUI’s components are still, plain and complete on their own. FinMotion is one stylesheet and one call on top of them, and every FinUI component on the page moves: on four springs, at the pace FinUI’s Motion choice sets, and not at all for a device that asks for stillness.',
+    lede: 'FinUI’s components are still, plain and complete on their own. FinMotion is one stylesheet and one call on top of them, and what FinUI draws moves: on four springs, at the pace FinUI’s Motion choice sets, and not at all for a device that asks for stillness.',
     actions: [button({ href: '#/parts', variant: 'primary' }, 'See every part'), button({ href: '#/springs' }, 'The four springs')],
     aside: h('div', { class: 'site-hero-aside' }, living()),
     children: [controls(), codeBlock({ label: 'Put it on a page', panes: [{ key: 'html', label: 'On a page', text: SNIPPET }, { key: 'sh', label: 'Get it', text: GET }] })],
@@ -175,7 +175,7 @@ function springsPage(slot) {
 
 function partsPage(slot) {
   mount(slot, h('div', { class: 'site-page' }, stillness(), offNote(),
-    pageHeader('Parts', `${EXAMPLES.length - 1} of FinUI’s components move, and FinMotion has one of its own. Each has a page to try it on.`, controls()), ...partIndex()));
+    pageHeader('Parts', 'The FinUI components FinMotion moves, and the odometer, which is its own. Each has a page to try it on.', controls()), ...partIndex()));
 }
 
 function partPage(slot, x, parts) {

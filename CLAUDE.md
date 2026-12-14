@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 FinMotion is how FinUI moves, put on top of it. **FinUI is not an animation library** (the owner's words, 2026-10-05):
 its components are still and plain and complete without FinMotion, and nothing of FinMotion may move back into FinUI,
 except FinUI's own animated icons, which stay there. FinMotion is an extra: a page loads `finmotion.css` after FinUI's
-stylesheet and calls `motion()` once, and every FinUI component on it moves.
+stylesheet and calls `motion()` once, and the FinUI components it has a part for (`parts/`) move.
 
 Four repositories, side by side under `~/projects`:
 
@@ -34,7 +34,8 @@ next slice, seen to fail for the right reason; the least code that passes; then 
 
 **Tests are never in this repository** (the owner's rule: tests are not pushed to any GitHub repository (FinStats,
 FinUI or FinMotion), and a rule checker counts as one). They live in `qa/`, git-ignored here and a private repository of its own, as FinStats' `qa/` is:
-pure rules (a spring, a plan of keyframes, a pace) in `qa/test/*.test.mjs` (`node --test`). What only a browser can show
+pure rules (a spring, a plan of keyframes, a pace) and what FinMotion takes for granted of FinUI (the classes it looks
+for, held against `../finui`) in `qa/test/*.test.mjs` (`node --test`). What only a browser can show
 (a part moving a real FinUI component, nothing moving under reduced motion) is checked in FinStats' QA browser stage,
 where FinStats wears FinMotion. The rule checker (`qa/check.mjs`) is QA too and lives there as well. `qa/README.md`
 holds the QA repository's address, which is a secret: never copy it anywhere else. Every QA change is committed and
@@ -86,6 +87,10 @@ component in `registry.json` has its example in `site/examples.js`; a new part g
 - **A part moves what FinUI draws.** It finds its component by FinUI's own classes, listens to what the component already
   does (a click, an attribute changing, children arriving) and never asks FinUI to change. If a movement cannot be done that
   way, say so rather than reaching into FinUI.
+- **A phone's sheets are FinUI's to move** (the owner's decision, 2026-12-14): FinUI's `sheet` and the phone menu
+  (`.fui-sheet`, `.fui-mobile-nav__sheet`) slide as FinUI slides them. No part, stylesheet or script here reaches them or
+  anything that changes their `translate`; `qa/test/finui.test.mjs` holds it. The `drawer` from the bottom is another
+  component, and FinMotion's `drawer` part moves it.
 - **What a person did moves at once; what arrives is opt-in.** A part answering a press, a sort or a drag is always on. An
   entrance or a flourish (rows dealt in, a poster developing, a header gathering) waits for an `fm-` class the page adds,
   because FinStats redraws its pages, and a flourish on every redraw is noise.

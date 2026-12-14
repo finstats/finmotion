@@ -3,9 +3,10 @@
 # FinMotion
 
 How [FinUI](https://github.com/finstats/finui) moves. FinUI is the components: still, plain, complete on their own;
-FinMotion is an extra you put on top: one stylesheet and one call, and every FinUI component on the page moves, on four
-springs, at the pace FinUI's Motion choice sets, and still under reduced motion. Vanilla ES modules and plain CSS, no
-build step and no dependencies, like FinUI.
+FinMotion is an extra you put on top: one stylesheet and one call, and what FinUI draws moves (its switches, tabs, charts,
+tables, notices, dialogs and drawers among it), on four springs, at the pace FinUI's Motion choice sets, and still under
+reduced motion. A phone's sheets keep the slide FinUI gives them. Vanilla ES modules and plain CSS, no build step and no
+dependencies, like FinUI.
 
 **[See every part move →](https://finmotion.finstats.no/)** · **[Read the docs →](https://finstats.no/finmotion/)**
 
