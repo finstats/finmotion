@@ -1,4 +1,4 @@
-// FinMotion: drawer. A bottom sheet is held by its head: down it follows the finger and, let go a third of the way or
+// FinMotion: drawer. A bottom sheet is held by its head: down it follows the finger and, let go past half its height or
 // flicked, it goes; up it gives like a band. Let go, a spring takes it home from exactly where it was left.
 
 import { play, ended } from '../../core/motion.js';
@@ -30,9 +30,10 @@ export const part = {
       last = { y: e.clientY, t: e.timeStamp };
       sheet.style.translate = `0 ${where(dy)}px`;
     };
-    const up = () => {
+    const up = (e) => {
       if (y0 == null) return;
       y0 = null;
+      if (e.timeStamp - last.t > 100) v = 0;   // held still before it was let go: no flick
       const from = where(dy); sheet.style.translate = '';
       // Away is FinUI's own close (its ×), once the sheet has gone; home is a spring from where it was let go.
       if (letGo(dy, sheet.offsetHeight, v) === 'close') ended(play(sheet, [{ translate: `0 ${from}px` }, { translate: '0 100%' }], 'glide', { leaving: true })).then(() => { const x = sheet.querySelector('.fui-modal__close'); if (x) x.click(); });
