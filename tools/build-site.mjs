@@ -49,6 +49,19 @@ const modules = (finui) => ({
   },
 });
 
+/** Whose code is in the bundles besides our own: each package, its version and licence, and the licence as it came with it. */
+function notice(metafile) {
+  const folders = new Set(Object.keys(metafile.inputs).map((file) => /^.*node_modules\/(?:@[^/]+\/)?[^/]+/.exec(file)?.[0]).filter(Boolean));
+  return [...folders].sort().map((folder) => {
+    const dir = path.join(root, folder);
+    const { name, version, license, repository } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+    const address = String(repository?.url ?? repository ?? '').replace(/^git\+|\.git$/g, '').replace(/^(?=[\w-]+\/[\w.-]+$)/, 'https://github.com/');
+    const text = fs.readdirSync(dir).find((file) => /^licen[sc]e/i.test(file));
+    if (!text) throw new Error(`${name} ships no licence file: say how it may be passed on before it is bundled`);
+    return `${name} ${version}, ${license}, ${address}\n\n${fs.readFileSync(path.join(dir, text), 'utf8').trim()}\n`;
+  }).join(`\n${'-'.repeat(78)}\n\n`);
+}
+
 /** Bundles the site into `out`/assets, each file under a name that changes with what is in it; answers those names by the
  *  file they were made of. It runs on Preact, under React's name: the same components, a tenth of the download. */
 async function bundle(out, finui) {
@@ -76,7 +89,9 @@ async function bundle(out, finui) {
     },
     plugins: [modules(finui)],
     logLevel: 'error',
+    banner: { js: '/*! With code of others: see third-party.txt on this site. */' },
   });
+  fs.writeFileSync(path.join(out, 'third-party.txt'), notice(metafile));
   const entries = Object.entries(metafile.outputs).filter(([, { entryPoint }]) => entryPoint);
   return new Map(entries.map(([file, { entryPoint }]) => [path.basename(entryPoint), path.relative(out, path.join(root, file))]));
 }
