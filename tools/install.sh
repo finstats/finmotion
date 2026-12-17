@@ -16,6 +16,8 @@ FinMotion: how FinUI moves.
 
   curl -fsSL https://finmotion.finstats.no/install.sh | sh -s -- [--dir <folder>]
 
+  Copies FinMotion's source (TypeScript, for React) and its styles into ./finmotion, yours to change.
+
   --dir <folder>  where to put it (default: finmotion); it must be empty, or not there yet
 HELP
 }
@@ -46,4 +48,18 @@ done
 mkdir -p "$dir"
 cp -R "$work/." "$dir/"
 
-printf 'FinMotion is in %s. Load %s/finmotion.css after FinUI'"'"'s stylesheets, and call motion() from %s/core/finmotion.js once.\n' "$dir" "$dir" "$dir"
+# The folder as tsconfig.json and an import say it.
+case "$dir" in /*|./*|../*) here="$dir" ;; *) here="./$dir" ;; esac
+printf 'FinMotion is in %s. To use it in a React project:\n' "$dir"
+cat <<NEXT
+
+  1. tsconfig.json, under compilerOptions (and the same alias in your bundler, if it does not read it there):
+       "paths": { "@/components/motion/*": ["$here/components/motion/*"] }
+  2. Once, where your app starts, after FinUI's stylesheet:
+       import '$here/finmotion.css';
+  3. Once, around your app:
+       import { Motion } from '@/components/motion/motion';
+       <Motion><App /></Motion>
+
+Without React, bundle motion() from $here/parts and call it. Every part, with an example to copy: $SITE
+NEXT

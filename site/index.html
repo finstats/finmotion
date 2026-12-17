@@ -7,16 +7,14 @@
   <meta name="darkreader-lock">
   <title>FinMotion</title>
   <link rel="icon" href="site/logo.svg" type="image/svg+xml">
-  <meta name="description" content="FinMotion: how FinUI moves. One stylesheet and one call on top of FinUI, and what FinUI draws moves on four springs.">
+  <meta name="description" content="FinMotion: how FinUI moves. One stylesheet and one component on top of FinUI, and what FinUI draws moves on four springs.">
   <script>try { const t = localStorage.getItem('finmotion.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch { /* the device decides */ }</script>
-  <!-- FinUI's foundation; each of its components' stylesheets is added before FinMotion's from its registry.json, in its
-       order, by site.js. FinMotion comes after all of FinUI, as on any page that wears it. -->
-  <link rel="stylesheet" href="finui/tokens.css">
-  <link rel="stylesheet" href="finui/base.css">
+  <!-- FinMotion comes after all of FinUI, as on any page that wears it. tools/build-site.mjs puts the built files in place
+       of the last two. -->
+  <link rel="stylesheet" href="finui/finui.css">
   <link rel="stylesheet" href="finmotion/finmotion.css" id="finmotion-css">
-  <link rel="stylesheet" href="site/site.css">
-  <style data-motion></style>
-  <script type="module" src="site/site.js"></script>
+  <link rel="stylesheet" href="site.css">
+  <script type="module" src="main.tsx"></script>
 </head>
 <body>
   <div id="site" class="site-root"><p class="site-loading">Loading FinMotion…</p></div>

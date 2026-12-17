@@ -6,8 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 FinMotion is how FinUI moves, put on top of it. **FinUI is not an animation library** (the owner's words, 2026-10-05):
 its components are still and plain and complete without FinMotion, and nothing of FinMotion may move back into FinUI,
-except FinUI's own animated icons, which stay there. FinMotion is an extra: a page loads `finmotion.css` after FinUI's
-stylesheet and calls `motion()` once, and the FinUI components it has a part for (`parts/`) move.
+except FinUI's own animated icons, which stay there. FinMotion is an extra: an app loads `finmotion.css` after FinUI's
+stylesheet and renders `<Motion>` once (a page without React calls `motion()`), and the FinUI components it has a part for
+(`parts/`) move. It is TypeScript and React 19 that people copy into their project, in the spirit of shadcn/ui; FinStats
+and the site run it on Preact under React's name, so it uses only what both have.
 
 Four repositories, side by side under `~/projects`:
 
@@ -15,16 +17,17 @@ Four repositories, side by side under `~/projects`:
 - `finmotion`: this one.
 - `docs`: the documentation of all three (`github.com/finstats/docs`); see below.
 - `finstats`: the app, which **always wears FinMotion** (the owner's decision). It is built with this repository as a Rust
-  package (`Cargo.toml`, `rust/`), by commit, as it is with FinUI: a change is pushed here first, and then FinStats'
-  `Cargo.toml` names the new commit. `main` publishes the site, so work that waits for a FinStats release goes to the branch
-  `dev`.
+  package (`Cargo.toml`, `rust/`: the stylesheets and the registry, and `DIR`, where its source is for FinStats to bundle),
+  by commit, as it is with FinUI: a change is pushed here first, and then FinStats' `Cargo.toml` names the new commit.
+  `main` publishes the site, so work that waits for a FinStats release goes to the branch `dev`.
 
 ## Documentation lives in the docs repository
 
 **Every page of documentation is written in `github.com/finstats/docs`** (checked out beside FinMotion as `../docs`; MkDocs,
 published at <https://finstats.no/finmotion/>), never in this repository (the owner's decision,
 2026-10-07). The README stays a short landing page: what FinMotion is, the links to its site and to the docs, the one install
-line and the licence. The site's examples (`site/examples.js`) are part of the site and stay here. A change that a page describes (an install line, an option, a rule a user of FinMotion relies on)
+line and the licence. The examples (`examples/`) stay here, where they are type-checked: the site draws them and
+the docs take their source from them. A change that a page describes (an install line, an option, a rule a user of FinMotion relies on)
 comes with a commit in `../docs` in the same sitting; its `main` publishes, so for FinMotion, whose site publishes on every
 push, the page goes to `main` there when the change goes to `main` here. Read `../docs/CLAUDE.md` before writing there.
 
@@ -36,9 +39,9 @@ next slice, seen to fail for the right reason; the least code that passes; then 
 **Tests are never in this repository** (the owner's rule: tests are not pushed to any GitHub repository (FinStats,
 FinUI or FinMotion), and a rule checker counts as one). They live in `qa/`, git-ignored here and a private repository of its own, as FinStats' `qa/` is:
 pure rules (a spring, a plan of keyframes, a pace) and what FinMotion takes for granted of FinUI (the classes it looks
-for, held against `../finui`) in `qa/test/*.test.mjs` (`node --test`). What only a browser can show
-(a part moving a real FinUI component, nothing moving under reduced motion) is checked in FinStats' QA browser stage,
-where FinStats wears FinMotion. The rule checker (`qa/check.mjs`) is QA too and lives there as well. `qa/README.md`
+for, held against `../finui`) in `qa/test/*.test.mjs` (`node --test`), and what only a browser can show in its
+`*-browser.test.mjs`: every part on FinUI's real components and every React piece, on Preact and on React 19, redrawn
+halfway through. FinStats' QA browser stage looks again, where FinStats wears FinMotion. The rule checker (`qa/check.mjs`) is QA too and lives there as well. `qa/README.md`
 holds the QA repository's address, which is a secret: never copy it anywhere else. Every QA change is committed and
 pushed there.
 
@@ -48,33 +51,39 @@ pushed there.
 qa/run.sh                         # the rule checker (qa/check.mjs), then the tests in qa/test/ (qa/ is git-ignored here)
 qa/run.sh test                    # the tests only
 ../finstats/qa/run.sh finmotion   # this QA, and that finstats is built with this commit
+npm ci                            # the toolchain (TypeScript, esbuild, Preact, React), pinned; nothing of it ships
+npm run check                     # the types, FinUI's in ../finui among them
 node tools/build-site.mjs <dir>   # the site into <dir>, with FinUI from ../finui (or FINUI_DIR); serve <dir> to see it
 ```
 
-No build step and no dependencies: vanilla ES modules and plain CSS, like FinUI.
+What ships has no build step of its own and no dependency but React: whoever copies it bundles it with their app.
 
 ## Layout
 
 ```
-core/springs.js     the four springs: physics, simulated once, compiled to linear() curves and times (pure)
-core/springs.css    those springs as tokens, their times paced by --fm-pace; FinMotion's first stylesheet
-core/motion.js      moving from script: spring(), play(), follower(), flip(), deal(), whenSeen(), pen(), pace()
-core/finmotion.js   motion(root): the one call a page makes; re-exports core/motion.js
-parts/index.js      the list of parts
-parts/<name>/       one FinUI component's movement: <name>.js ({ name, selector, enhance(el) → stop? }), its CSS, a
-                    pure plan.js where it has rules worth testing
-components/<name>/  FinMotion's own components (the odometer), listed in registry.json like the parts
-registry.json       every file, in the order a page loads the stylesheets
-site/               the site (https://finmotion.finstats.no/): made of FinUI, wearing FinMotion; not shipped
-tools/build-site.mjs  builds it: the site, FinUI from a checkout, FinMotion with finmotion.css joined (.github/workflows/pages.yml)
+lib/springs.ts          the four springs: physics, simulated once, compiled to linear() curves and times (pure)
+lib/springs.css         those springs as tokens, their times paced by --fm-pace; FinMotion's first stylesheet
+lib/motion.ts           moving from script: spring(), play(), follower(), flip(), rearranged(), deal(), whenSeen(), pen(), pace()
+parts/<name>.ts         one FinUI component's movement: a Part ({ name, selector, enhance(el) → stop }); its CSS and its pure
+                        rules (<name>.plan.ts) beside it, where it has any
+parts/part.ts           what a part is, and what parts share; parts/index.ts lists them and has motion(root)
+components/motion/      for React: <Motion>, <Odometer>, <Deal>, <Flip>, <Presence>, and the hooks (hooks.ts)
+examples/<name>.tsx     one complete example for every part and every piece: what a newcomer pastes
+registry.json           every file that ships, in the order a page loads the stylesheets
+site/                   the site (https://finmotion.finstats.no/): an app made of FinUI, wearing FinMotion; not shipped
+tools/build-site.mjs    builds it with esbuild into plain files (.github/workflows/pages.yml)
 ```
 
-The root keeps only the repository's own files (README, CLAUDE.md, LICENSE, package.json, registry.json). Code lives in
-folders; there is no `test/` (tests are in `qa/`, which is not part of this repository).
+The root keeps only the repository's own files (README, CLAUDE.md, LICENSE, package.json, tsconfig.json, registry.json). Code
+lives in folders; there is no `test/` (tests are in `qa/`, which is not part of this repository).
 
-The site is not FinMotion: it imports FinUI (from the built `finui/` beside it) and is never copied into FinStats. Its
-`site.css` only lays out what FinUI draws (`site-` classes, no colour, edge or type of its own), and every part and
-component in `registry.json` has its example in `site/examples.js`; a new part gets one in the same change.
+Inside `lib/`, `parts/` and `components/` imports are relative and without an extension, so a copied folder works anywhere;
+`examples/` and `site/` import by the alias a user has (`@/components/motion/odometer`, `@/components/ui/button`).
+
+The site is not FinMotion: it imports FinUI and is never copied into FinStats. It is hosted on GitHub Pages: static files,
+every address relative, so it works at the root and in a folder. Its `site.css` only lays out what FinUI draws (`site-`
+classes, no colour, edge or type of its own). Every part and piece in `registry.json` has its page in `site/pages.ts` and its
+example in `examples/`; a new one gets both in the same change.
 
 ## The rules
 
@@ -88,6 +97,14 @@ component in `registry.json` has its example in `site/examples.js`; a new part g
 - **A part moves what FinUI draws.** It finds its component by FinUI's own classes, listens to what the component already
   does (a click, an attribute changing, children arriving) and never asks FinUI to change. If a movement cannot be done that
   way, say so rather than reaching into FinUI.
+- **React owns its nodes.** A part may play an animation, set an attribute (`data-fm-…`) or a style of its own, or add an
+  element of its own (`own()`); it never removes, replaces or moves an element React drew, never changes a text, and never
+  adds a class to one (React rewrites the whole attribute). It must stand a redraw at any moment, halfway through a movement
+  too, and a page that marks or unmarks an element while it stands. What it answers from `enhance()` takes away everything it
+  added. A figure rolls under reels laid over it, its text true all the while; they are gone when it rests.
+- **React draws after the event.** A click is heard before React has answered it, so a part never reads the result in the
+  event: it watches for the change (a MutationObserver runs before the next paint). What has to be known from before a change
+  (where the rows stood) is kept noted.
 - **A phone's sheets are FinUI's to move** (the owner's decision, 2026-12-14): FinUI's `sheet` and the phone menu
   (`.fui-sheet`, `.fui-mobile-nav__sheet`) slide as FinUI slides them. No part, stylesheet or script here reaches them or
   anything that changes their `translate`; `qa/test/finui.test.mjs` holds it. The `drawer` from the bottom is another
@@ -95,11 +112,13 @@ component in `registry.json` has its example in `site/examples.js`; a new part g
 - **What a person did moves at once; what arrives is opt-in.** A part answering a press, a sort or a drag is always on. An
   entrance or a flourish (rows dealt in, a poster developing, a header gathering) waits for an `fm-` class the page adds,
   because FinStats redraws its pages, and a flourish on every redraw is noise.
-- **Animate an element once it is in the page.** One cloned from a `<template>` belongs to an inert document, where an
-  animation never runs; an element not yet placed has no style to read (`spring()` reads the page's then).
+- **Animate an element once it is in the page**: one not yet placed has no style to read (`spring()` reads the page's
+  then). In React that is a layout effect. An entrance starts before the first paint, so nothing is seen whole and then
+  drawn in.
 - **FinUI's tokens for every colour**: FinMotion names none of its own; **classes are `fui-` (FinUI's) or `fm-` (its
-  own)**; **imports stay inside FinMotion**. `qa/check.mjs` holds all three.
-- No `innerHTML` with data, as in FinUI and FinStats.
+  own)**; **imports stay inside FinMotion**, but for React in `components/motion/`. `qa/check.mjs` holds all three.
+- No `innerHTML`, nor any other way to make markup of data, as in FinUI and FinStats.
+- **The React pieces are what the library could already do**, named after it: no movement is only for React.
 
 ## Logos
 
@@ -128,4 +147,5 @@ The same as FinStats:
 
 ## Licensing
 
-GPL-3.0-only, as FinUI and FinStats (`LICENSE`). No dependencies.
+GPL-3.0-only, as FinUI and FinStats (`LICENSE`). What ships depends on React alone; the toolchain in `package.json` is pinned and
+ships in nothing.

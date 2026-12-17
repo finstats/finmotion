@@ -40,10 +40,7 @@
 .site-stage > * { max-width: 100%; min-width: 0; }
 .site-stage > .site-wide { width: min(100%, 760px); }
 .site-stage > .site-narrow { width: min(100%, 420px); }
-.site-docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; align-items: start; }
-/* A page that gathers its header needs something to scroll: a box a little shorter than what it holds. */
-.site-scroller { height: 360px; overflow-y: auto; overscroll-behavior: contain; }
-.site-scroller > .site-stack { padding: 0 16px 24px; }
+.site-docs { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr); gap: 12px; align-items: start; }
 
 @media (max-width: 1080px) {
   .site-hero { min-height: 0; padding-top: 14px; }
@@ -52,6 +49,7 @@
   .site-bench { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .site-side { position: static; }
   .site-side .fui-sections__nav { max-height: none; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .site-docs { grid-template-columns: minmax(0, 1fr); }
   .site-stage { min-height: 260px; padding: 20px 12px; }
 }
 @media (max-width: 560px) {

@@ -1,10 +1,10 @@
-//! FinMotion's files, held in the binary of a server that serves them. No dependencies, and nothing is run: FinMotion is the
-//! JavaScript and the CSS beside this folder.
+//! FinMotion's stylesheets, held in the binary of a server that serves them, and where its source is. No dependencies, and
+//! nothing is run: FinMotion is TypeScript, which the app that wears it bundles with its own from `DIR`.
 
-/// Every file, by its path in the repository (`parts/drawer/drawer.js`), sorted by it.
+/// `registry.json` and every stylesheet it lists, by its path in the repository (`parts/drawer.css`), sorted by it.
 pub static FILES: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/files.rs"));
 
-/// Where the files were when this was built: a debug build may read them again from here.
+/// Where FinMotion was when this was built: its source to bundle, and the stylesheets for a debug build to read again.
 pub const DIR: &str = env!("CARGO_MANIFEST_DIR");
 
 /// One file, by its path.
