@@ -6,6 +6,7 @@
   "foundation": [
     "lib/springs.ts",
     "lib/motion.ts",
+    "lib/morph.ts",
     "lib/springs.css",
     "parts/part.ts",
     "parts/index.ts"

@@ -1,5 +1,7 @@
 // FinMotion: heatmap. A cell pressed answers like water: the cells around it light and settle in rings, the nearest first.
+// Given other values, each cell that changes goes from its old step to its new one.
 
+import { morph, redrawn, styled } from '../lib/morph';
 import { gap, play } from '../lib/motion';
 import { ripple } from './heatmap.plan';
 import type { Part } from './part';
@@ -32,6 +34,12 @@ export const heatmap: Part = {
       cells.forEach((cell, i) => play(cell, SWELL, 'settle', { easing: 'ease-out', delay: distance[i]! * ring, fill: 'none' }));
     };
     box.addEventListener('pointerdown', pressed);
-    return () => box.removeEventListener('pointerdown', pressed);
+    const stop = redrawn(box, '.fui-heatmap__cell', ['style'], (cell, before) => {
+      morph(cell, 'fill', styled(before.get('style'), 'fill'), styled(cell.getAttribute('style'), 'fill'));
+    });
+    return () => {
+      box.removeEventListener('pointerdown', pressed);
+      stop();
+    };
   },
 };
