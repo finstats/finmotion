@@ -36,19 +36,19 @@ push, the page goes to `main` there when the change goes to `main` here. Read `.
 The same rule as FinStats: **every change is written test-first** (Red–Green–Refactor). One small failing test for the
 next slice, seen to fail for the right reason; the least code that passes; then the clean-up with the bar green.
 
-**Tests are never in this repository** (the owner's rule: tests are not pushed to any GitHub repository (FinStats,
-FinUI or FinMotion), and a rule checker counts as one). They live in `qa/`, git-ignored here and a private repository of its own, as FinStats' `qa/` is:
+**Tests are never in this repository** (a rule checker counts as one). They live in the public QA repository
+(`github.com/finstats/qa`, cloned beside FinMotion as `../qa`), in its `finmotion/` folder, which `../qa/link.sh` links
+here as `qa/` (ignored here), as FinStats' `qa/` is:
 pure rules (a spring, a plan of keyframes, a pace) and what FinMotion takes for granted of FinUI (the classes it looks
 for, held against `../finui`) in `qa/test/*.test.mjs` (`node --test`), and what only a browser can show in its
 `*-browser.test.mjs`: every part on FinUI's real components and every React piece, on Preact and on React 19, redrawn
-halfway through. FinStats' QA browser stage looks again, where FinStats wears FinMotion. The rule checker (`qa/check.mjs`) is QA too and lives there as well. `qa/README.md`
-holds the QA repository's address, which is a secret: never copy it anywhere else. Every QA change is committed and
-pushed there.
+halfway through. FinStats' QA browser stage looks again, where FinStats wears FinMotion. The rule checker (`qa/check.mjs`) is QA too and lives there as well. Every QA change is committed
+in the QA repository.
 
 ## Commands
 
 ```sh
-qa/run.sh                         # the rule checker (qa/check.mjs), then the tests in qa/test/ (qa/ is git-ignored here)
+qa/run.sh                         # the rule checker (qa/check.mjs), then the tests in qa/test/ (qa/ is a link, ignored here)
 qa/run.sh test                    # the tests only
 ../finstats/qa/run.sh finmotion   # this QA, and that finstats is built with this commit
 npm ci                            # the toolchain (TypeScript, esbuild, Preact, React), pinned; nothing of it ships
