@@ -60,8 +60,8 @@ export const PAGES: Page[] = [
     toTry: 'Draw it again.',
   },
   {
-    key: 'sparkline', group: 'Numbers and charts', title: 'A small line, drawn in', when: FIRST_SEEN, springs: ['settle', 'drift'], width: 'wide',
-    line: 'The first time a sparkline is seen it is drawn in, and the last value lands as its dot.',
+    key: 'sparkline', group: 'Numbers and charts', title: 'A small line, drawn in', when: FIRST_SEEN, springs: ['settle', 'drift', 'glide'], width: 'wide',
+    line: 'The first time a sparkline is seen it is drawn in, and the last value lands as its dot. Given other values it bends from the shape it had to the new one, and the dot travels with it.',
     toTry: 'Draw them again.',
   },
   {
@@ -70,9 +70,14 @@ export const PAGES: Page[] = [
     toTry: 'Pour it again.',
   },
   {
-    key: 'heatmap', group: 'Numbers and charts', title: 'A ripple', when: AT_ONCE, springs: ['settle'], width: 'wide',
-    line: 'A cell pressed answers like water: the cells around it light and settle in rings, the nearest first.',
+    key: 'heatmap', group: 'Numbers and charts', title: 'A ripple', when: AT_ONCE, springs: ['settle', 'glide'], width: 'wide',
+    line: 'A cell pressed answers like water: the cells around it light and settle in rings, the nearest first. Given other values, each cell that changes goes from its old step to its new one.',
     toTry: 'Press a cell.',
+  },
+  {
+    key: 'stacked-bar', group: 'Numbers and charts', title: 'Parts that shift', when: AT_ONCE, springs: ['glide'], width: 'wide',
+    line: 'Given other values, each part of the bar goes from the share it had to its new one, and a part that was not there grows from nothing.',
+    toTry: 'On to April, and back.',
   },
   {
     key: 'progress', group: 'Numbers and charts', title: 'Progress on film', when: MARKED, mark: 'fm-film', springs: ['settle'], width: 'narrow',

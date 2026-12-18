@@ -6,6 +6,7 @@
   "foundation": [
     "lib/springs.ts",
     "lib/motion.ts",
+    "lib/morph.ts",
     "lib/springs.css",
     "parts/part.ts",
     "parts/index.ts"
@@ -91,6 +92,13 @@
         "parts/heatmap.ts",
         "parts/heatmap.plan.ts",
         "parts/heatmap.css"
+      ]
+    },
+    {
+      "name": "stacked-bar",
+      "finui": "stacked-bar",
+      "files": [
+        "parts/stacked-bar.ts"
       ]
     },
     {
