@@ -43,7 +43,9 @@ export function morph(el: Element, property: string, from: string, to: string, n
   const start = going.length ? getComputedStyle(el).getPropertyValue(property) : from;
   for (const a of going) a.cancel();
   if (!start || !to || start === to || still(el)) return;
-  play(el, [{ [property]: start }, { [property]: to }], name, { id, fill: 'none' });
+  // A keyframe names a property as script does (flexGrow); the stylesheet's name is read above (flex-grow).
+  const key = property.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+  play(el, [{ [key]: start }, { [key]: to }], name, { id, fill: 'none' });
 }
 
 type Point = [x: number, y: number];

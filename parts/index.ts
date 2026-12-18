@@ -16,6 +16,7 @@ import { pageHeader } from './page-header';
 import { poster } from './poster';
 import { progress } from './progress';
 import { sparkline } from './sparkline';
+import { stackedBar } from './stacked-bar';
 import { statTile } from './stat-tile';
 import { tabs } from './tabs';
 import { toast } from './toast';
@@ -26,7 +27,7 @@ export type { Part };
 /** Every part, in registry.json's order. The modal is styles only (its arrival): it has no module. */
 export const PARTS: Part[] = [
   toggle, tabs, field, copy,
-  statTile, barChart, lineChart, sparkline, donutChart, heatmap, progress,
+  statTile, barChart, lineChart, sparkline, donutChart, heatmap, stackedBar, progress,
   toast, drawer,
   dataTable, poster, pageHeader,
 ];

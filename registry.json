@@ -95,6 +95,13 @@
       ]
     },
     {
+      "name": "stacked-bar",
+      "finui": "stacked-bar",
+      "files": [
+        "parts/stacked-bar.ts"
+      ]
+    },
+    {
       "name": "progress",
       "finui": "progress",
       "files": [
