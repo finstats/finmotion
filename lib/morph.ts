@@ -45,3 +45,50 @@ export function morph(el: Element, property: string, from: string, to: string, n
   if (!start || !to || start === to || still(el)) return;
   play(el, [{ [property]: start }, { [property]: to }], name, { id, fill: 'none' });
 }
+
+type Point = [x: number, y: number];
+
+/** The corners of a path drawn of straight pieces (M and L), or null for one with curves. */
+function corners(d: string): Point[] | null {
+  if (/[^MLml\d\s.,eE+-]/.test(d)) return null;
+  const n = (d.match(/-?\d*\.?\d+(?:e[+-]?\d+)?/gi) ?? []).map(Number);
+  if (!n.length || n.length % 2) return null;
+  return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i]!, n[2 * i + 1]!]);
+}
+
+/** The height of a line of straight pieces at `x`; past its ends it stays level. */
+function heightAt(points: Point[], x: number): number {
+  const i = points.findIndex(([at]) => at >= x);
+  if (i < 0) return points[points.length - 1]![1];
+  const [toX, toY] = points[i]!, [fromX, fromY] = points[Math.max(0, i - 1)]!;
+  return toX === fromX ? toY : fromY + ((toY - fromY) * (x - fromX)) / (toX - fromX);
+}
+
+const written = (points: Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${+x.toFixed(2)} ${+y.toFixed(2)}`).join('');
+
+/** Two lines from left to right (a sparkline's, a line chart's, and the wash under one, closed by Z) as two paths of the
+ *  same corners, so that one can become the other: each is read at every corner either has. Null when they cannot be. */
+export function bend(from: string, to: string): [from: string, to: string] | null {
+  const closed = /Z\s*$/i;
+  if (closed.test(from) !== closed.test(to)) return null;
+  const shut = closed.test(to);
+  const a = corners(from.replace(closed, '')), b = corners(to.replace(closed, ''));
+  if (!a || !b) return null;
+  // A wash's last two corners are its floor: they stay corners of their own.
+  const [lineA, floorA] = shut ? [a.slice(0, -2), a.slice(-2)] : [a, []];
+  const [lineB, floorB] = shut ? [b.slice(0, -2), b.slice(-2)] : [b, []];
+  if (!lineA.length || !lineB.length) return null;
+  const xs = [...new Set([...lineA, ...lineB].map(([x]) => x))].sort((p, q) => p - q);
+  const at = (line: Point[], floor: Point[]) => written([...xs.map((x): Point => [x, heightAt(line, x)]), ...floor]) + (shut ? 'Z' : '');
+  return [at(lineA, floorA), at(lineB, floorB)];
+}
+
+/** Plays a path from the shape it had to the one it has, bent through common corners; one already on its way starts again
+ *  from its old shape. */
+export function morphPath(el: Element, from: string | null | undefined, name: SpringName = 'glide') {
+  const to = el.getAttribute('d');
+  for (const a of el.getAnimations().filter((x) => x.id === 'fm-morph-d')) a.cancel();
+  if (!from || !to || from === to || still(el)) return;
+  const way = bend(from, to);
+  if (way) play(el, [{ d: `path("${way[0]}")` }, { d: `path("${way[1]}")` }], name, { id: 'fm-morph-d', fill: 'none' });
+}
